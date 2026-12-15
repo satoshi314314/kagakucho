@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>小5 CBTれんしゅう室</title>
 <meta name="claude:search" content="小学5年生向けのCBT（コンピュータで受けるテスト）練習アプリ。国語・社会・算数・理科の問題（第1回〜第3回）を、左に資料、右に解答らんの画面で解く。40分の本番モードと、1問ずつ答え合わせできる練習モードがあり、記述問題は条件を見て自分で採点する。学力調査・模擬テスト・過去問対策の練習用。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="CBTれんしゅう"><meta name="theme-color" content="#1f55a5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1b1f2a;--sub:#5a6273;--line:#c9ced9;--c:#1f55a5}
@@ -15,7 +16,7 @@ rt{font-size:.55em}small{font-size:14px;color:var(--sub);line-height:1.5;display
 <style>
 #home{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
 #home header{padding:18px max(4vw,16px) 14px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end}
-h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.15}#home header p{margin:0;color:var(--sub);max-width:44em;line-height:1.55;font-size:16px}
+h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.15}h1 em{display:table;font-style:normal;font-size:17px;line-height:1.5;background:#d8392b;color:#fff;border-radius:4px;padding:1px 10px;margin-bottom:4px}#home header p{margin:0;color:var(--sub);max-width:44em;line-height:1.55;font-size:16px}
 #subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .sub{background:var(--c);color:#fff;padding:22px clamp(14px,1.8vw,28px) 24px;display:flex;flex-direction:column;gap:10px}
 .sub svg{width:100%;flex:1;min-height:80px;max-height:400px}.sub h2{margin:0;font-size:clamp(30px,3.6vw,46px);line-height:1.1}.sub p{margin:0;line-height:1.5;font-size:15px}
@@ -27,7 +28,7 @@ h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.15}#home header p{margi
 @media(min-width:861px) and (max-width:1120px){#subs{grid-template-columns:repeat(2,minmax(0,1fr))}.sub svg{max-height:110px;min-height:80px}}
 .sub .b{padding-inline:4px}.op svg{display:block;width:150px;height:auto}
 </style>
-<main id="home"><header><h1>小5 CBTれんしゅう室</h1><p>左に資料、右に解答らん。本番と同じような画面で、4教科の問題にちょうせんしよう。</p></header>
+<main id="home"><header><h1><em>鹿学調対策</em>小5 CBTれんしゅう室</h1><p>左に資料、右に解答らん。本番と同じような画面で、4教科の問題にちょうせんしよう。</p></header>
 <div id="subs"></div>
 <footer><small>問題と資料は、学力・学習状況調査の出題のしかたを参考に、練習用に新しく作ったものです。県の調査問題そのものではありません。記録は、この端末のブラウザだけに残ります。</small><button class="b" id="wipe">記録を消す</button></footer></main>
 <style>
