@@ -63,6 +63,7 @@ h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.15}h1 em{display:table;
 textarea{display:block;margin-top:10px;width:100%;min-height:150px;border:1.5px solid #6b7385;border-radius:5px;padding:10px 12px;line-height:1.8;resize:vertical}.cnt{text-align:right;font-size:15px}.cnt.bad{color:#b3271d}.cond{margin:8px 0;padding-left:1.3em;font-size:.95em}
 .ex{border-left:0;background:#f3f6fb;padding:12px 16px;margin-top:12px;border-radius:6px;line-height:1.7}.ex p{margin:.3em 0}.ju{font-weight:700;font-size:19px}.ju.o{color:#1a6a4c}.ju.n{color:#b3271d}.sm{background:#fff3cd;border-radius:6px;padding:10px 16px 14px;margin-top:10px;line-height:1.6}.sm p{margin:0 0 8px}.ck{display:flex;gap:10px;align-items:start;min-height:40px;cursor:pointer}.ck input{width:22px;height:22px;flex:none;margin-top:4px;accent-color:#21795a}
 .mv{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(min-width:600px){html:has(#test:not([hidden])),html:has(#test:not([hidden])) body{overflow:hidden;overscroll-behavior:none}#test{position:absolute;inset:0;height:auto}#Rr{padding-bottom:55vh}}
 @media(max-width:599px){#split{grid-template-columns:1fr;grid-template-rows:minmax(0,var(--l,50%)) 16px minmax(0,1fr)}#bar{cursor:row-resize}#bar::before{width:52px;height:4px}.pane{padding:12px 16px 40px}.vt{height:20em}}
 </style>
 <section id="test" hidden><div class="top"><span id="nm"></span><div id="nums" aria-label="大問の番号"></div><span id="tm"></span><button class="b" id="quit">中断する</button><button class="b m" id="fin">テストを終わる</button></div>
@@ -1777,6 +1778,13 @@ for(const l of inks[ik()]||[]){g.beginPath();l.forEach(([x,y],i)=>i?g.lineTo(x*W
 const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/W,(e.clientY-b.top)/H]};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);st=[pt(e)];(inks[ik()]??=[]).push(st)};c.onpointermove=e=>{if(!st)return;st.push(pt(e));const a=st.at(-2),b=st.at(-1);g.beginPath();g.moveTo(a[0]*W,a[1]*H);g.lineTo(b[0]*W,b[1]*H);g.stroke()};c.onpointerup=c.onpointercancel=()=>{if(st){st=null;size()}}}
 $('pen').onclick=()=>{pen=!pen;$('pen').setAttribute('aria-pressed',pen);size()};$('clr').onclick=()=>{delete inks[ik()];size()};
+// iPad：文字を入れるとSafariがページ全体を上へずらすので、元にもどす
+const typing=()=>{const e=document.activeElement;return S&&!$('test').hidden&&innerWidth>=600&&!$('dlg').open&&$('Rr').contains(e)&&e.matches('textarea,input:not([type])')?e:null};
+const pin=()=>{if(!typing()||(window.visualViewport?.scale||1)>1.05)return;if(scrollY||window.visualViewport?.offsetTop)scrollTo(0,0);$('test').scrollIntoView({block:'start',inline:'nearest'})};
+const lift=()=>{const e=typing();if(!e)return;const p=$('Rr'),r=e.getBoundingClientRect(),t=p.getBoundingClientRect().top+12,o=Math.min(r.bottom-innerHeight*.45,r.top-t);if(o>0)p.scrollTop+=o};
+const pins=()=>{pin();requestAnimationFrame(pin);setTimeout(pin,60);setTimeout(pin,300)};
+$('Rr').addEventListener('focusin',()=>{lift();pins()});for(const t of['input','compositionstart','compositionupdate','compositionend','keyup'])$('Rr').addEventListener(t,pins);
+addEventListener('scroll',pin);window.visualViewport?.addEventListener('scroll',pin);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,150)});document.fonts?.ready.then(size);
 home();
 const boot=d=>{if(d?.S&&SUB[d.S.sub]&&!S){S=d.S;S.mode=='review'?result():open()}};const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:isS()?null:S}));hot?.ready?hot.ready(boot):boot(hot?.data);
