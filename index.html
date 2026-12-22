@@ -1699,16 +1699,17 @@ if(n)$('rvgo').onclick=()=>sim(D0.slice(0,n),null,true)}
 const rnd=k=>k.endsWith('4')?'冬休み用':k.endsWith('3')?'第3回':k.endsWith('2')?'第2回':'第1回';
 // 練習：回ごとの記録をそのまま使う。まちがえた問題だけのときは、その問題の答えを消してから始める
 const pracP=k=>DB.prac[k]??={sub:k,mode:'prac',only:null,i:0,ans:{},chk:{},self:{},flag:{},nt:{},left:MIN*60};
-const pracS=(k,wrong)=>{const P=pracP(k);P.nt??={};if(!wrong)return P;const W=[...(DB.wrong[k]||[])];for(const x of W){delete P.ans[x];delete P.chk[x];delete P.self[x]}return{sub:k,mode:'prac',only:W,i:0,ans:P.ans,chk:P.chk,self:P.self,flag:P.flag,nt:P.nt,left:MIN*60}};
+// まちがえた問題の練習は、ふつうの練習の記録とは別（DB.pw）。ふつうの練習の記録は、自分で消すまで残る
+const pracS=(k,wrong)=>{const P=pracP(k);P.nt??={};if(!wrong)return P;DB.pw??={};const W=[...(DB.wrong[k]||[])],o=DB.pw[k];if(o&&!o.done&&o.only.join()==W.join())return o;return DB.pw[k]={sub:k,mode:'prac',only:W,i:0,ans:{},chk:{},self:{},flag:{},nt:{},left:MIN*60}};
 const pdone=k=>{const P=DB.prac[k];return P?ids(k).filter(x=>P.chk[x]).length:0};
 function home(){clearInterval(tick);S=null;view('home');band();$('subs').innerHTML=['koku','sha','math','rika'].map(b=>{const s=SUB[b];return`<section class="sub" style="--c:${s.c}"><h2>${s.n}</h2><svg viewBox="0 0 300 200" aria-hidden="true">${pic[b]}</svg><p>どの回も${MIN}分</p>${[b+'4',b,b+'2',b+'3'].map(k=>{const h=(DB.hist[k]||[]).at(-1),c=DB.cur?.sub==k&&DB.cur,pd=pdone(k),pa=DB.prac[k]&&Object.keys(DB.prac[k].ans).length,wr=(DB.wrong[k]||[]).length,B=(i,m,t,e='')=>`<button class="b ${e}" id="${i}-${k}" data-g="${k}" data-m="${m}" aria-label="${s.n} ${rnd(k)} ${t}">${t}</button>`;
 return`<div class="rd ${k.endsWith('4')?'wn':''}"><h3>${rnd(k)}${k.endsWith('3')?'<em>少しむずかしい</em>':/[24]$/.test(k)?'<em>最新の形</em>':''}<span>${h?`本番 ${h.s}／${h.n}問`:ids(k).length+'問'}</span></h3>${c?B('go','cont','本番の続きから','m w'):''}${B('real','real','本番モード',c?'':'m')}${B('prac','prac',pa?'練習の続きから':'練習モード')}${wr?B('wr','wrong',`まちがえた${wr}問を練習`,'w'):''}${pa?`<p class="pr"><span>練習 ${pd}／${ids(k).length}問 答え合わせずみ</span><button class="lk" id="pclr-${k}" data-g="${k}" data-m="pclr" aria-label="${s.n} ${rnd(k)} 練習の記録を消す">練習の記録を消す</button></p>`:''}</div>`}).join('')}</section>`}).join('')}
 $('subs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=b.dataset.g,m=b.dataset.m;if(m=='cont'){S=DB.cur;return open()}
 if(m=='prac'||m=='wrong'){inks={};S=pracS(k,m=='wrong');save();return open()}
-if(m=='pclr')return ask(`「${SUB[k].n} ${rnd(k)}」の練習の答えをすべて消します。本番の点数とふくしゅうは消えません。`,'消す',()=>{delete DB.prac[k];save();home()});
+if(m=='pclr')return ask(`「${SUB[k].n} ${rnd(k)}」の練習の答えをすべて消します。本番の点数とふくしゅうは消えません。`,'消す',()=>{delete DB.prac[k];if(DB.pw)delete DB.pw[k];save();home()});
 const go=()=>{inks={};S={sub:k,mode:m=='wrong'?'prac':m,only:m=='wrong'?[...DB.wrong[k]]:null,i:0,ans:{},chk:{},self:{},flag:{},left:MIN*60};DB.cur=S;save();open()};
 DB.cur?ask(`本番「${SUB[DB.cur.sub].n} ${rnd(DB.cur.sub)}」がとちゅうです。新しく始めると、とちゅうの答えは消えます。`,'新しく始める',go):go()};
-$('wipe').onclick=()=>ask('この端末に残っている点数と、とちゅうの答え、練習の記録、ふくしゅうをすべて消します。','消す',()=>{DB.cur=null;DB.prac={};DB.hist={};DB.wrong={};DB.rev={};DB.day=null;DB.clear=0;save();home()});
+$('wipe').onclick=()=>ask('この端末に残っている点数と、とちゅうの答え、練習の記録、ふくしゅうをすべて消します。','消す',()=>{DB.cur=null;DB.prac={};DB.pw={};DB.hist={};DB.wrong={};DB.rev={};DB.day=null;DB.clear=0;save();home()});
 function open(){view('test');document.body.style.setProperty('--c',SUB[S.sub].c);$('nm').textContent=isS()?'ふくしゅう':SUB[S.sub].n+' '+rnd(S.sub)+(S.mode=='real'?'　本番':S.mode=='prac'?'　練習':'　見直し');
 $('fin').textContent=isS()?(S.back?'もとの画面にもどる':'ふくしゅうを終わる'):S.mode=='real'?'テストを終わる':S.mode=='prac'?'練習を終わる':'結果にもどる';$('quit').hidden=S.mode=='review'||isS();clearInterval(tick);time();
 if(S.mode=='real')tick=setInterval(()=>{S.left--;time();if(S.left%5==0)save();if(S.left<=0){if($('dlg').open)$('dlg').close();finish()}},1000);draw()}
@@ -1758,7 +1759,7 @@ if(!d.a)return;const id=e.target.closest('[data-q]').dataset.q;const go=()=>{S.c
 $('quit').onclick=()=>{if(S.mode=='real')DB.cur=S;save();home()};
 $('fin').onclick=()=>{if(isS()){const r=list().filter(x=>!shown(x)).length,g=S.it.filter(t=>t.good).length;if(S.back&&!S.back.res)return back();if(r)return ask(`まだ答え合わせをしていない問題が${r}問あります。終わりますか。のこりは、また出ます。`,'終わる',back);return ask(`${S.it.length}問のうち${g}問 正解でした。${S.it.some(t=>t.good&&t.b&&!DB.rev[t.k])?'クリアした力があります！':''}`,S.back?'結果にもどる':'最初の画面へ',back)}
 if(S.mode=='review')return result();const r=list().filter(x=>!done(x)).length,f=list().filter(x=>S.flag[x]).length;ask(`${r?`まだ答えていない問題が${r}問あります。`:'すべての問題に答えました。'}${f?`「あとで見直す」が${f}問あります。`:''}終わって結果を見ますか。`,'終わる',finish)};
-function finish(){clearInterval(tick);if(S.mode=='prac')S={...S};else DB.cur=null;S.was=S.mode;S.used=MIN*60-S.left;S.mode='review';S.at=Date.now();result()}
+function finish(){clearInterval(tick);if(S.mode=='prac'){if(S.only&&DB.pw?.[S.sub]==S)S.done=1;S={...S}}else DB.cur=null;S.was=S.mode;S.used=MIN*60-S.left;S.mode='review';S.at=Date.now();result()}
 function rec(){const L=list(),g=L.filter(ok),k=S.sub;if(S.was=='real'){const h=DB.hist[k]??=[],r={d:S.at,s:g.length,n:L.length},i=h.findIndex(x=>x.d==S.at);i<0?h.push(r):h[i]=r;if(h.length>20)h.shift()}
 const o=new Set(DB.wrong[k]||[]);L.forEach(x=>{if(S.was=='real'||some(x)||S.chk[x]){ok(x)?o.delete(x):o.add(x);note(x)}});DB.wrong[k]=ids(k).filter(x=>o.has(x));save();return g.length}
 const simk=()=>[...new Set(list().filter(x=>!ok(x)).map(x=>SIM.of(S.sub,x)).filter(k=>k&&DB.rev[k]&&DB.rev[k].last!=day()))];
@@ -1778,7 +1779,7 @@ for(const l of inks[ik()]||[]){g.beginPath();l.forEach(([x,y],i)=>i?g.lineTo(x*W
 const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/W,(e.clientY-b.top)/H]};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);st=[pt(e)];(inks[ik()]??=[]).push(st)};c.onpointermove=e=>{if(!st)return;st.push(pt(e));const a=st.at(-2),b=st.at(-1);g.beginPath();g.moveTo(a[0]*W,a[1]*H);g.lineTo(b[0]*W,b[1]*H);g.stroke()};c.onpointerup=c.onpointercancel=()=>{if(st){st=null;size()}}}
 $('pen').onclick=()=>{pen=!pen;$('pen').setAttribute('aria-pressed',pen);size()};$('clr').onclick=()=>{delete inks[ik()];size()};
-// iPad：文字を入れるとSafariがページ全体を上へずらすので、元にもどす
+// iPad：文字を入れるとSafariがページ全体を上へずらすので、元にもどす。入力らんは、キーボードにかくれない高さまで解答らんの中だけで動かす
 const typing=()=>{const e=document.activeElement;return S&&!$('test').hidden&&innerWidth>=600&&!$('dlg').open&&$('Rr').contains(e)&&e.matches('textarea,input:not([type])')?e:null};
 const pin=()=>{if(!typing()||(window.visualViewport?.scale||1)>1.05)return;if(scrollY||window.visualViewport?.offsetTop)scrollTo(0,0);$('test').scrollIntoView({block:'start',inline:'nearest'})};
 const lift=()=>{const e=typing();if(!e)return;const p=$('Rr'),r=e.getBoundingClientRect(),t=p.getBoundingClientRect().top+12,o=Math.min(r.bottom-innerHeight*.45,r.top-t);if(o>0)p.scrollTop+=o};
